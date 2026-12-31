@@ -1,0 +1,7 @@
+{
+  "name": "ai-standard-typescript",
+  "description": "TypeScript: type rules and where logic lives.",
+  "dependencies": [
+    "ai-standard"
+  ]
+}

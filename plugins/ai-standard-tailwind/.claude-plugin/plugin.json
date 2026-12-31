@@ -1,0 +1,7 @@
+{
+  "name": "ai-standard-tailwind",
+  "description": "Tailwind CSS and tailwind-variants recipes.",
+  "dependencies": [
+    "ai-standard"
+  ]
+}

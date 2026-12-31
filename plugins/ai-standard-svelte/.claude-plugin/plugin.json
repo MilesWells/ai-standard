@@ -1,0 +1,11 @@
+{
+  "name": "ai-standard-svelte",
+  "description": "Svelte 5: how to shape components.",
+  "dependencies": [
+    "ai-standard",
+    {
+      "name": "svelte",
+      "marketplace": "svelte"
+    }
+  ]
+}

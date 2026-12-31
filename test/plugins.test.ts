@@ -33,15 +33,16 @@ for (const { name, source } of marketplace.plugins) {
       });
     }
 
-    test('every skill it names exists', () => {
-      const skillsRoot = join(pluginRoot, 'skills');
+    test('every skill and linked file it names exists', () => {
       const markdownFiles = readdirSync(pluginRoot, { recursive: true, encoding: 'utf8' }).filter(path => path.endsWith('.md'));
       const namedSkills = markdownFiles.flatMap(path =>
-        [...readFileSync(join(pluginRoot, path), 'utf8').matchAll(/`(ai-standard[a-z-]*):([a-z-]+)`/g)],
+        [...readFileSync(join(pluginRoot, path), 'utf8').matchAll(/(ai-standard[a-z-]*):([a-z-]+)/g)],
       );
-      assert.ok(existsSync(skillsRoot));
       for (const [skillName, owner, skill] of namedSkills)
         assert.ok(existsSync(join(REPO_ROOT, 'plugins', owner!, 'skills', skill!, 'SKILL.md')), skillName);
+      for (const path of markdownFiles)
+        for (const [, target] of readFileSync(join(pluginRoot, path), 'utf8').matchAll(/\]\((?!http)([^)#]+)\)/g))
+          assert.ok(existsSync(join(pluginRoot, path, '..', target!)), `${path} links ${target}`);
     });
   });
 }

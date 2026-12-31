@@ -1,13 +1,49 @@
 {
   "name": "ai-standard",
   "description": "Coding and process standards for Claude Code, shared by every repo that opts in.",
-  "owner": { "name": "ai-standard" },
-  "allowCrossMarketplaceDependenciesOn": ["pstack-claude", "claude-plugins-official"],
+  "owner": {
+    "name": "ai-standard"
+  },
+  "allowCrossMarketplaceDependenciesOn": [
+    "pstack-claude",
+    "claude-plugins-official",
+    "svelte"
+  ],
   "plugins": [
     {
       "name": "ai-standard",
       "source": "./plugins/ai-standard",
       "description": "Generic coding and process standards."
+    },
+    {
+      "name": "ai-standard-typescript",
+      "source": "./plugins/ai-standard-typescript",
+      "description": "TypeScript: type rules and where logic lives."
+    },
+    {
+      "name": "ai-standard-react",
+      "source": "./plugins/ai-standard-react",
+      "description": "React: how to shape components, forms, and stories."
+    },
+    {
+      "name": "ai-standard-react-aria",
+      "source": "./plugins/ai-standard-react-aria",
+      "description": "React Aria hooks: wiring and measured behavior."
+    },
+    {
+      "name": "ai-standard-tailwind",
+      "source": "./plugins/ai-standard-tailwind",
+      "description": "Tailwind CSS and tailwind-variants recipes."
+    },
+    {
+      "name": "ai-standard-svelte",
+      "source": "./plugins/ai-standard-svelte",
+      "description": "Svelte 5: how to shape components."
+    },
+    {
+      "name": "ai-standard-godot",
+      "source": "./plugins/ai-standard-godot",
+      "description": "Godot and GDScript: naming, scenes, and tests."
     }
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "name": "ai-standard-godot",
+  "description": "Godot and GDScript: naming, scenes, and tests.",
+  "dependencies": [
+    "ai-standard"
+  ]
+}

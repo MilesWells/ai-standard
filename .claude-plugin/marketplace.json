@@ -2,6 +2,7 @@
   "name": "ai-standard",
   "description": "Coding and process standards for Claude Code, shared by every repo that opts in.",
   "owner": { "name": "ai-standard" },
+  "allowCrossMarketplaceDependenciesOn": ["pstack-claude", "claude-plugins-official"],
   "plugins": [
     {
       "name": "ai-standard",

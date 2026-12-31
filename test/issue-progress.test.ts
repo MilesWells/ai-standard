@@ -5,7 +5,7 @@ import { issueProgress, type Issue, type PullRequest } from '../plugins/ai-stand
 const ISSUE_NUMBER = 5;
 
 function issue(changes: Partial<Issue> = {}): Issue {
-  return { number: ISSUE_NUMBER, body: '', reopenedAt: null, openSubIssueCount: 0, ...changes };
+  return { number: ISSUE_NUMBER, body: '', reopenedAt: null, subIssueCount: 0, openSubIssueCount: 0, ...changes };
 }
 
 function pullRequest(number: number, changes: Partial<PullRequest> = {}): PullRequest {
@@ -41,6 +41,38 @@ test('finishes an issue that a merged pull request fixes', () => {
   });
 });
 
+const CRITERIA = '1. Install it.\n\n## Done when\n\n- [ ] Lint passes.\n- [ ] Lint fails on a comment.\n';
+const LATER = '\n## Later\n\n- [ ] Measure it on a phone.\n';
+
+test('ticks the Done when items of an issue that a merged pull request fixes', () => {
+  assert.deepEqual(issueProgress(issue({ body: CRITERIA }), [FIX]), {
+    body: CRITERIA.replaceAll('[ ]', '[x]'),
+    finishedPullRequestNumbers: [10],
+    reasonsToStayOpen: []
+  });
+});
+
+test('ticks no item outside Done when', () => {
+  const progress = issueProgress(issue({ body: CRITERIA + LATER }), [FIX]);
+  assert.equal(progress?.body, CRITERIA.replaceAll('[ ]', '[x]') + LATER);
+  assert.deepEqual(progress?.reasonsToStayOpen, ['unticked items: 1']);
+});
+
+for (const { why, changes = {}, pullRequests = [FIX] } of [
+  { why: 'a pull request is only part of the issue', pullRequests: [pullRequest(10)] },
+  { why: 'another pull request is unfinished', pullRequests: [FIX, pullRequest(11, { state: 'OPEN' })] },
+  { why: 'the issue was reopened after the fix', changes: { reopenedAt: '2026-01-03T00:00:00Z' } }
+]) {
+  test(`leaves the Done when items unticked when ${why}`, () => {
+    assert.equal(issueProgress(issue({ body: CRITERIA, ...changes }), pullRequests)?.body, CRITERIA);
+  });
+}
+
+test('finishes a parent when its last sub-issue is closed', () => {
+  const parent = issue({ subIssueCount: 3 });
+  assert.deepEqual(issueProgress(parent, [pullRequest(10)])?.reasonsToStayOpen, []);
+});
+
 test('ticks only the merged steps of a plan in progress', () => {
   const progress = issueProgress(issue({ body: PLAN }), [
     pullRequest(10),
@@ -62,8 +94,14 @@ for (const { why, body = '', changes = {}, pullRequests = [FIX] } of [
     body: PLAN,
     pullRequests: [pullRequest(10), pullRequest(11, { state: 'CLOSED' })]
   },
+  {
+    why: 'its sub-issues are closed but a step has no pull request',
+    body: '1. Shuffle.',
+    changes: { subIssueCount: 1 },
+    pullRequests: [pullRequest(10)]
+  },
   { why: 'an item is unticked', body: '- [ ] Measure it on a phone' },
-  { why: 'a sub-issue is open', changes: { openSubIssueCount: 1 } },
+  { why: 'a sub-issue is open', changes: { subIssueCount: 2, openSubIssueCount: 1 } },
   { why: 'it was reopened after the fix', changes: { reopenedAt: '2026-01-03T00:00:00Z' } },
   {
     why: 'another fix is open',

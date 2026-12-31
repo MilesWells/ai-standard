@@ -41,4 +41,4 @@ Never rename a branch that heads an open pull request. GitHub closes the pull re
 
 After you push and open the pull request, leave your worktree with `ExitWorktree` and `action: "keep"`. That releases the session's lock on the worktree, so `tidy` can remove it once the pull request merges, without waiting for this session to end. To fix review comments later, enter it again with `EnterWorktree` and its `path`.
 
-Do not run `tidy` unless asked. I merge the pull requests, so I run it when I am ready. It removes the worktrees and branches of merged work, then ticks and closes the issues that the work finished. When you do run it, report what it kept and why.
+Do not run `tidy` unless asked. I merge the pull requests, so I run it when I am ready. It removes the worktrees and branches of merged work, then ticks and closes the issues that the work finished. When you do run it, report what it kept and why. If the repo has no `tidy` command, run `${CLAUDE_PLUGIN_ROOT}/scripts/tidy/tidy.sh` inside the repo. A repo with more to clean, such as containers, does it in an executable `scripts/tidy-extra.sh`, which `tidy` runs last and passes `--dry-run`.

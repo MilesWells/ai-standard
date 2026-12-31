@@ -11,6 +11,7 @@ export type Issue = {
   number: number;
   body: string;
   reopenedAt: string | null;
+  subIssueCount: number;
   openSubIssueCount: number;
 };
 
@@ -29,6 +30,7 @@ const PARENT_ISSUE = new RegExp(String.raw`${SENTENCE_START}(?:part of|for|plan:
 const STEP = /^\d+[.)] /gm;
 const PULL_REQUEST_STEP = /^(\d+[.)] )(?:\[([ xX])\] )?#(\d+)\b/gm;
 const UNTICKED_ITEM = /^\s*(?:[-*+]|\d+[.)]) \[ \] /gm;
+const DONE_WHEN_SECTION = /^#+ Done when[ \t]*$[\s\S]*?(?=^#+ |(?![\s\S]))/gim;
 
 function issueNumbersIn(body: string, link: RegExp) {
   return [...body.matchAll(link)].map(([, issueNumber]) => Number(issueNumber));
@@ -51,10 +53,16 @@ function tickFinishedSteps(body: string, finishedNumbers: Set<number>) {
   });
 }
 
-function everyStepIsAPullRequest(body: string) {
-  const steps = body.match(STEP) ?? [];
-  const pullRequestSteps = body.match(PULL_REQUEST_STEP) ?? [];
-  return steps.length > 0 && steps.length === pullRequestSteps.length;
+function tickDoneWhenItems(body: string) {
+  return body.replace(DONE_WHEN_SECTION, (section) =>
+    section.replace(UNTICKED_ITEM, (item) => item.replace('[ ]', '[x]'))
+  );
+}
+
+function listsAllItsWork(body: string, subIssueCount: number) {
+  const stepCount = body.match(STEP)?.length ?? 0;
+  const pullRequestStepCount = body.match(PULL_REQUEST_STEP)?.length ?? 0;
+  return stepCount === pullRequestStepCount && stepCount + subIssueCount > 0;
 }
 
 export function issueProgress(
@@ -77,19 +85,27 @@ export function issueProgress(
   if (finished.length === 0) return undefined;
 
   const finishedNumbers = finished.map(({ number }) => number).sort((a, b) => a - b);
-  const body = tickFinishedSteps(issue.body, new Set(finishedNumbers));
+  const unfinished = related.filter((pullRequest) => !isFinished(pullRequest));
+  const { reopenedAt } = issue;
+  const wasReopenedAfter = ({ mergedAt }: PullRequest) =>
+    reopenedAt !== null && mergedAt !== null && mergedAt < reopenedAt;
+  const isFixed =
+    unfinished.length === 0 &&
+    finished.some((pullRequest) => fixes(pullRequest) && !wasReopenedAfter(pullRequest));
 
-  const reasonsToStayOpen = related
-    .filter((pullRequest) => !isFinished(pullRequest))
-    .map(unfinishedReason);
+  const bodyWithSteps = tickFinishedSteps(issue.body, new Set(finishedNumbers));
+  const body = isFixed ? tickDoneWhenItems(bodyWithSteps) : bodyWithSteps;
+
+  const reasonsToStayOpen = unfinished.map(unfinishedReason);
   const untickedCount = body.match(UNTICKED_ITEM)?.length ?? 0;
   if (untickedCount > 0) reasonsToStayOpen.push(`unticked items: ${untickedCount}`);
   if (issue.openSubIssueCount > 0)
     reasonsToStayOpen.push(`open sub-issues: ${issue.openSubIssueCount}`);
-  if (!finished.some(fixes) && !everyStepIsAPullRequest(body))
-    reasonsToStayOpen.push('no pull request says it fixes this, and not every step names one');
-  const { reopenedAt } = issue;
-  if (reopenedAt && finished.every(({ mergedAt }) => mergedAt! < reopenedAt))
+  if (!finished.some(fixes) && !listsAllItsWork(body, issue.subIssueCount))
+    reasonsToStayOpen.push(
+      'no pull request says it fixes this, and it does not list all its work as pull requests or sub-issues'
+    );
+  if (finished.every(wasReopenedAfter))
     reasonsToStayOpen.push('reopened after the last merge');
 
   return { body, finishedPullRequestNumbers: finishedNumbers, reasonsToStayOpen };

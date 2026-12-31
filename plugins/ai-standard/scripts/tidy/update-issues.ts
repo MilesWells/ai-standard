@@ -7,7 +7,10 @@ type PullRequestReply = Pick<PullRequest, 'number' | 'state' | 'body' | 'mergedA
   mergeCommit: { oid: string } | null;
 };
 
-type IssueReply = Pick<Issue, 'number' | 'body'> & {
+type OpenIssue = Issue & { id: string; parentId: string | null };
+
+type IssueReply = Pick<OpenIssue, 'id' | 'number' | 'body'> & {
+  parent: { id: string } | null;
   timelineItems: { nodes: { createdAt: string }[] };
   subIssuesSummary: { total: number; completed: number };
 };
@@ -18,8 +21,10 @@ const OPEN_ISSUES_QUERY = `
       issues(states: OPEN, first: 100, after: $endCursor) {
         pageInfo { hasNextPage endCursor }
         nodes {
+          id
           number
           body
+          parent { id }
           timelineItems(last: 1, itemTypes: REOPENED_EVENT) {
             nodes { ... on ReopenedEvent { createdAt } }
           }
@@ -68,43 +73,58 @@ function readPullRequests(): PullRequest[] {
   }));
 }
 
-function readOpenIssues(): Issue[] {
+function readOpenIssues(): OpenIssue[] {
   const output = run('gh', [
     ...['api', 'graphql', '--paginate'],
     ...['-F', 'owner={owner}', '-F', 'repo={repo}', '-f', `query=${OPEN_ISSUES_QUERY}`],
     ...['--jq', '.data.repository.issues.nodes[] | tojson']
   ]);
   return linesOf(output).map((line) => {
-    const { number, body, timelineItems, subIssuesSummary }: IssueReply = JSON.parse(line);
+    const { id, number, body, parent, timelineItems, subIssuesSummary }: IssueReply = JSON.parse(line);
     return {
+      id,
       number,
       body,
+      parentId: parent?.id ?? null,
       reopenedAt: timelineItems.nodes[0]?.createdAt ?? null,
+      subIssueCount: subIssuesSummary.total,
       openSubIssueCount: subIssuesSummary.total - subIssuesSummary.completed
     };
   });
 }
 
 const pullRequests = readPullRequests();
+const openIssues = readOpenIssues();
 
-for (const issue of readOpenIssues()) {
-  const progress = issueProgress(issue, pullRequests);
-  if (!progress) continue;
+function closeIfFinished(issue: OpenIssue): boolean {
+  const closedSubIssues = openIssues
+    .filter(({ parentId }) => parentId === issue.id)
+    .filter(closeIfFinished);
+  const openSubIssueCount = issue.openSubIssueCount - closedSubIssues.length;
+  const progress = issueProgress({ ...issue, openSubIssueCount }, pullRequests);
+  if (!progress) return false;
   const { body, finishedPullRequestNumbers, reasonsToStayOpen } = progress;
   const issueNumber = String(issue.number);
 
   if (body !== issue.body) {
     const editFromInput = ['issue', 'edit', issueNumber, '--body-file', '-'];
-    change(`tick the merged steps of issue #${issueNumber}`, editFromInput, body);
+    change(`tick the finished items of issue #${issueNumber}`, editFromInput, body);
   }
 
   if (reasonsToStayOpen.length > 0) {
     console.log(`keep issue #${issueNumber}: ${reasonsToStayOpen.join(', ')}`);
-    continue;
+    return false;
   }
   const merged = finishedPullRequestNumbers.map((number) => `#${number}`).join(', ');
   const comment = `All the work for this issue is merged: ${merged}. Closed by \`tidy\`.`;
   change(`close issue #${issueNumber}, finished by ${merged}`, [
     ...['issue', 'close', issueNumber, '--comment', comment]
   ]);
+  return true;
+}
+
+const openIssueIds = new Set(openIssues.map(({ id }) => id));
+for (const issue of openIssues) {
+  const isUpdatedWithItsParent = issue.parentId !== null && openIssueIds.has(issue.parentId);
+  if (!isUpdatedWithItsParent) closeIfFinished(issue);
 }

@@ -20,6 +20,8 @@ A repo that deploys `main` publishes on every merge. There, work that must not g
 - Before you open it, run the checks the change touches, and the `verify` skill when it applies.
 - The description says what changed, what you ran and its result, and what you did not check. It ends with a **Decisions** section.
 - GitHub closes an issue from `Fixes #<issue>` only when the pull request merges into the default branch. `tidy` closes it for a merge into a feature branch.
+- Write `Fixes #<issue>` only when you have proven every item in the issue's **Done when** section. `tidy` takes that line as the proof, and ticks those items when the pull request merges. When an item is left, write `Part of #<issue>` instead.
+- When the issue has a parent, also write `Part of #<parent>`. `tidy` closes a parent when its last sub-issue is closed and a merged pull request names it this way.
 - Fix review comments on the same branch and push again.
 
 ## Link a stack

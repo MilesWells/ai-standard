@@ -1,0 +1,7 @@
+{
+  "name": "ai-standard-react",
+  "description": "React: how to shape components, forms, and stories.",
+  "dependencies": [
+    "ai-standard"
+  ]
+}

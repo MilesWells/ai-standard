@@ -3,11 +3,23 @@
     "SessionStart": [
       {
         "matcher": "startup|resume|clear|compact",
-        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/load-rules.mjs\"" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/load-rules.mjs\" \"${CLAUDE_PLUGIN_ROOT}\""
+          }
+        ]
       }
     ],
     "SubagentStart": [
-      { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/load-rules.mjs\"" }] }
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/load-rules.mjs\" \"${CLAUDE_PLUGIN_ROOT}\""
+          }
+        ]
+      }
     ]
   }
 }

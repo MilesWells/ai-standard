@@ -57,7 +57,7 @@ The verdict comment lists each nit with its fix commit or its issue, and names t
 
 Every change reaches `main` through a GitHub pull request that a person reviews and merges. Work on a branch in a worktree. Never commit to or push `main`, and never merge a pull request or deploy unless asked.
 
-Read the `ai-standard:deliver-changes` skill before you create a branch, open or restack a pull request, or clean up after one.
+Read the `ai-standard:deliver-changes` skill before you create a branch, or open or restack a pull request. Do not run `tidy` unless asked.
 
 ## Domain and issues
 

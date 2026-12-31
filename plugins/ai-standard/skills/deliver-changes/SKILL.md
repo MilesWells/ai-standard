@@ -1,6 +1,6 @@
 ---
 name: deliver-changes
-description: Take a change from a branch to a reviewed pull request and clean up after it. Use before creating a branch or worktree, opening or updating a pull request, linking or restacking a GitHub stack, force-pushing, or running tidy.
+description: Take a change from a branch to a pull request that is ready for review. Use before creating a branch or worktree, opening or updating a pull request, linking or restacking a GitHub stack, force-pushing, or when asked to run tidy.
 ---
 
 # Deliver changes
@@ -39,5 +39,6 @@ Never rename a branch that heads an open pull request. GitHub closes the pull re
 
 ## Finish
 
-1. After you push and open the pull request, leave your worktree with `ExitWorktree` and `action: "keep"`. That releases the session's lock on the worktree, so `tidy` can remove it once the pull request merges, without waiting for this session to end. To fix review comments later, enter it again with `EnterWorktree` and its `path`.
-2. When the work is complete, run the repo's `tidy` command. It removes the worktrees and branches of merged work, then ticks and closes the issues that the work finished. Report what it kept and why.
+After you push and open the pull request, leave your worktree with `ExitWorktree` and `action: "keep"`. That releases the session's lock on the worktree, so `tidy` can remove it once the pull request merges, without waiting for this session to end. To fix review comments later, enter it again with `EnterWorktree` and its `path`.
+
+Do not run `tidy` unless asked. I merge the pull requests, so I run it when I am ready. It removes the worktrees and branches of merged work, then ticks and closes the issues that the work finished. When you do run it, report what it kept and why.

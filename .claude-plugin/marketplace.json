@@ -1,0 +1,12 @@
+{
+  "name": "ai-standard",
+  "description": "Coding and process standards for Claude Code, shared by every repo that opts in.",
+  "owner": { "name": "ai-standard" },
+  "plugins": [
+    {
+      "name": "ai-standard",
+      "source": "./plugins/ai-standard",
+      "description": "Generic coding and process standards."
+    }
+  ]
+}

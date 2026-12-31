@@ -1,4 +1,8 @@
 {
   "name": "ai-standard",
-  "description": "Generic coding and process standards."
+  "description": "Generic coding and process standards.",
+  "dependencies": [
+    { "name": "pstack", "marketplace": "pstack-claude" },
+    { "name": "mattpocock-skills", "marketplace": "claude-plugins-official" }
+  ]
 }

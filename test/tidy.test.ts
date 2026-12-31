@@ -12,8 +12,10 @@ const FAKE_GH = `#!/usr/bin/env bash
 case "$*" in
   "pr list --state merged --head squashed "*) echo 1 ;;
   "pr list --state merged "*) echo 0 ;;
-  "pr list --state all "*) printf '[{"number":7,"state":"MERGED","body":"Fixes #5.","mergedAt":"2026-01-02T00:00:00Z","headRefName":"merged","mergeCommit":{"oid":"%s"}}]' "$(git rev-parse origin/main)" ;;
-  "api graphql "*) echo '{"number":5,"body":"","timelineItems":{"nodes":[]},"subIssuesSummary":{"total":0,"completed":0}}' ;;
+  "pr list --state all "*) printf '[{"number":7,"state":"MERGED","body":"Part of #4. Fixes #5.","mergedAt":"2026-01-02T00:00:00Z","headRefName":"merged","mergeCommit":{"oid":"%s"}}]' "$(git rev-parse origin/main)" ;;
+  "api graphql "*)
+    echo '{"id":"parent","number":4,"body":"","parent":null,"timelineItems":{"nodes":[]},"subIssuesSummary":{"total":2,"completed":1}}'
+    echo '{"id":"child","number":5,"body":"","parent":{"id":"parent"},"timelineItems":{"nodes":[]},"subIssuesSummary":{"total":0,"completed":0}}' ;;
   *) echo "$*" >>"$GH_LOG" ;;
 esac
 `;
@@ -68,7 +70,7 @@ function makeRepo(t: TestContext) {
   };
 }
 
-test('removes only finished work, closes its issue, and runs the repo step', (t) => {
+test('removes only finished work, closes its issue and then the parent, and runs the repo step', (t) => {
   const { repo, git, addWorktree, tidy, localBranches, ghChanges } = makeRepo(t);
   const merged = addWorktree('merged', { isMerged: true });
   const squashed = addWorktree('squashed');
@@ -89,7 +91,7 @@ test('removes only finished work, closes its issue, and runs the repo step', (t)
   chmodSync(join(repo, 'scripts/tidy-extra.sh'), 0o755);
 
   const everyBranch = localBranches();
-  assert.match(tidy('--dry-run'), /would: git worktree remove .*merged[\s\S]*would: close issue #5[\s\S]*extra --dry-run/);
+  assert.match(tidy('--dry-run'), /would: git worktree remove .*merged[\s\S]*would: close issue #5[\s\S]*would: close issue #4[\s\S]*extra --dry-run/);
   assert.deepEqual(localBranches(), everyBranch);
   assert.equal(ghChanges(), '');
 
@@ -97,5 +99,5 @@ test('removes only finished work, closes its issue, and runs the repo step', (t)
   assert.deepEqual(localBranches(), ['fresh', 'locked', 'main', 'running', 'uncommitted', 'unmerged']);
   for (const path of [merged, squashed, abandoned]) assert.ok(!existsSync(path), path);
   for (const path of [unmerged, fresh, uncommitted, locked, running]) assert.ok(existsSync(path), path);
-  assert.match(ghChanges(), /^issue close 5 /);
+  assert.match(ghChanges(), /^issue close 5 .*\nissue close 4 /);
 });

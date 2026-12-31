@@ -1,5 +1,6 @@
 {
   "enabledPlugins": {
-    "ai-standard@ai-standard": true
+    "ai-standard@ai-standard": true,
+    "ai-standard-typescript@ai-standard": true
   }
 }

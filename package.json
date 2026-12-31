@@ -6,11 +6,21 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test \"test/**/*.test.ts\" \"packages/*/test/**/*.test.ts\" && node packages/checks/comments/check-comments.js"
+    "test": "pnpm lint && pnpm typecheck && node --test \"test/**/*.test.ts\" \"packages/*/test/**/*.test.ts\"",
+    "lint": "eslint . && check-comments",
+    "typecheck": "tsc",
+    "tidy": "plugins/ai-standard/scripts/tidy/tidy.sh"
   },
   "devDependencies": {
+    "@ai-standard/checks": "workspace:*",
+    "@eslint/js": "10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "10.16.0",
+    "globals": "17.14.0",
     "tailwind-merge": "3.7.0",
     "tailwind-variants": "4.1.0",
-    "tailwindcss": "4.3.3"
+    "tailwindcss": "4.3.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
   }
 }

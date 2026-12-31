@@ -36,7 +36,8 @@ test('no-comments reports script, markup, and style comments', async () => {
   );
 });
 
-test('no-comments allows a bare tool directive, but not one with an explanation', async () => {
+test('no-comments allows a shebang and a bare tool directive, but not one with an explanation', async () => {
+  assert.deepEqual(await reportedLines('#!/usr/bin/env node\nlet a = 1;\n', 'a.ts'), []);
   assert.deepEqual(await reportedLines('// @ts-expect-error\nlet a = 1;\n', 'a.ts'), []);
   assert.deepEqual(await reportedLines('// @ts-expect-error -- because\nlet a = 1;\n', 'a.ts'), ['standard/no-comments:1']);
 });

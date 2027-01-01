@@ -59,6 +59,8 @@ Every change reaches `main` through a GitHub pull request that a person reviews 
 
 Read the `ai-standard:deliver-changes` skill before you create a branch, or open or restack a pull request. Do not run `tidy` unless asked.
 
+Make every change to ai-standard as a pull request to `MilesWells/ai-standard`, unless it involves the domain of one app. That covers a rule, a skill, a script, or a check that is wrong or missing. Do not work around it or keep a copy in this repo. What belongs to one app's domain stays in that app's `CLAUDE.md` or skills. Work in a worktree of `~/code/ai-standard`, because every repo loads the branch that is checked out there. That repo is public, so leave out the name and the details of the repo you came from.
+
 ## Domain and issues
 
 - Read `GLOSSARY.md` and the ADRs in `docs/adr/` for the area you are about to change, when they exist. The `ai-standard:domain-docs` skill says how to use them.

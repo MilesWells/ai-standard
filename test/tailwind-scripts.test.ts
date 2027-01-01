@@ -22,7 +22,7 @@ test('compile-classes and check-theme-merge read the theme', (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'theme-'));
   t.after(() => rmSync(folder, { recursive: true }));
   const theme = join(folder, 'theme.css');
-  writeFileSync(theme, '@theme {\n  --color-ink: #111;\n  --radius-card: 12px;\n  --shadow-card: 0 1px 2px #000;\n}\n');
+  writeFileSync(theme, '@theme {\n  @keyframes fade {\n    from { opacity: 0; }\n  }\n  --color-ink: #111;\n  --radius-card: 12px;\n  --shadow-card: 0 1px 2px #000;\n}\n');
 
   const compiled = runScript('compile-classes.mjs', '--theme', theme, 'rounded-card', 'text-missing');
   assert.match(compiled.stdout, /\.rounded-card \{\s+border-radius: var\(--radius-card\)/, compiled.stderr);
